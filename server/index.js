@@ -22,15 +22,23 @@ import attachSocketHandlers from './socket/handlers.js'
 await connectDb()
 
 const app = express()
+app.use((req, res, next) => {
+  console.log(`[REQ] ${req.method} ${req.originalUrl} origin=${req.headers.origin}`)
+  next()
+})
 const server = http.createServer(app)
-const origins = [process.env.VITE_CLIENT_URL || 'http://localhost:5173', 'http://localhost:5174']
-const io = new Server(server, { cors: { origin: origins, credentials: true } })
+const origins = [process.env.VITE_CLIENT_URL, 'http://localhost:5173', 'http://127.0.0.1:5173', 'http://localhost:5174'].filter(Boolean)
+const io = new Server(server, { cors: { origin: true, credentials: true } })
 
 app.set('io', io)
 app.use(helmet({ crossOriginResourcePolicy: false }))
-app.use(cors({ origin: origins, credentials: true }))
+app.use(cors({ origin: true, credentials: true }))
 app.use(rateLimit({ windowMs: 60_000, limit: 300 }))
 app.use(express.json({ limit: '1mb' }))
+app.use((req, res, next) => {
+  console.log(`[REQ] ${req.method} ${req.originalUrl} origin=${req.headers.origin}`)
+  next()
+})
 
 app.get('/health', (req, res) => res.json({ ok: true }))
 app.use('/api/auth', authRoutes)

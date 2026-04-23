@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { CheckCircle2 } from 'lucide-react'
 import api from '../../api'
 import socket from '../../socket'
 import useAuth from '../../hooks/useAuth'
